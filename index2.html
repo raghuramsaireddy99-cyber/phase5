@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Management System</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6f9;
+padding:20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+h1,h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.login-btn,
+.add-btn{
+background:#0d6efd;
+color:white;
+}
+
+.edit-btn{
+background:#ffc107;
+}
+
+.delete-btn{
+background:#dc3545;
+color:white;
+}
+
+.success{
+color:green;
+margin-top:10px;
+}
+
+.error{
+color:red;
+margin-top:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+table th,
+table td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+table th{
+background:#0d6efd;
+color:white;
+}
+
+#dashboard{
+display:none;
+}
+
+@media(max-width:768px){
+
+table{
+font-size:12px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- LOGIN FORM -->
+
+<div id="loginSection" class="card">
+
+<h1>Employee Login</h1>
+
+<input
+type="email"
+id="loginEmail"
+placeholder="Enter Email">
+
+<input
+type="password"
+id="loginPassword"
+placeholder="Enter Password">
+
+<button
+class="login-btn"
+onclick="login()">
+Login
+</button>
+
+<p id="loginMessage"></p>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard">
+
+<div class="card">
+
+<h2>Employee Management System</h2>
+
+<input
+type="text"
+id="name"
+placeholder="Employee Name">
+
+<input
+type="text"
+id="role"
+placeholder="Employee Role">
+
+<input
+type="number"
+id="salary"
+placeholder="Employee Salary">
+
+<input
+type="email"
+id="email"
+placeholder="Employee Email">
+
+<button
+class="add-btn"
+onclick="saveEmployee()">
+Save Employee
+</button>
+
+<p id="crudMessage"></p>
+
+</div>
+
+<div class="card">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Role</th>
+<th>Salary</th>
+<th>Email</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody id="employeeTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// Employee Data
+
+let employees = [
+
+{
+name:"Sai Raghuram",
+role:"React Developer",
+salary:65000,
+email:"sai@company.com"
+},
+
+{
+name:"Niharika Rao",
+role:"UI Engineer",
+salary:58000,
+email:"niharika@company.com"
+},
+
+{
+name:"Vikas Sharma",
+role:"QA Analyst",
+salary:52000,
+email:"vikas@company.com"
+}
+
+];
+
+let editIndex = -1;
+
+// LOGIN
+
+function login(){
+
+const email =
+document.getElementById("loginEmail").value;
+
+const password =
+document.getElementById("loginPassword").value;
+
+const message =
+document.getElementById("loginMessage");
+
+const emailPattern =
+/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if(!emailPattern.test(email)){
+
+message.className = "error";
+
+message.innerText =
+"Enter Valid Email";
+
+return;
+
+}
+
+if(password.length < 6){
+
+message.className = "error";
+
+message.innerText =
+"Password must be at least 6 characters";
+
+return;
+
+}
+
+message.className = "success";
+
+message.innerText =
+"Login Successful";
+
+document.getElementById(
+"loginSection"
+).style.display = "none";
+
+document.getElementById(
+"dashboard"
+).style.display = "block";
+
+}
+
+// DISPLAY EMPLOYEES
+
+function displayEmployees(){
+
+const table =
+document.getElementById(
+"employeeTable"
+);
+
+table.innerHTML = "";
+
+employees.forEach(
+(employee,index) => {
+
+table.innerHTML += `
+
+<tr>
+
+<td>${employee.name}</td>
+
+<td>${employee.role}</td>
+
+<td>₹${employee.salary}</td>
+
+<td>${employee.email}</td>
+
+<td>
+
+<button
+class="edit-btn"
+onclick="editEmployee(${index})">
+Edit
+</button>
+
+<button
+class="delete-btn"
+onclick="deleteEmployee(${index})">
+Delete
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+// ADD / UPDATE EMPLOYEE
+
+function saveEmployee(){
+
+try{
+
+const name =
+document.getElementById("name").value;
+
+const role =
+document.getElementById("role").value;
+
+const salary =
+document.getElementById("salary").value;
+
+const email =
+document.getElementById("email").value;
+
+const message =
+document.getElementById("crudMessage");
+
+if(
+name === "" ||
+role === "" ||
+salary === "" ||
+email === ""
+){
+
+throw new Error(
+"All Fields Are Required"
+);
+
+}
+
+const employee = {
+
+name,
+role,
+salary,
+email
+
+};
+
+if(editIndex === -1){
+
+employees.push(employee);
+
+message.className =
+"success";
+
+message.innerText =
+"Employee Added Successfully";
+
+}
+else{
+
+employees[editIndex] =
+employee;
+
+message.className =
+"success";
+
+message.innerText =
+"Employee Updated Successfully";
+
+editIndex = -1;
+
+}
+
+displayEmployees();
+
+document.getElementById("name").value="";
+document.getElementById("role").value="";
+document.getElementById("salary").value="";
+document.getElementById("email").value="";
+
+}
+catch(error){
+
+document.getElementById(
+"crudMessage"
+).className = "error";
+
+document.getElementById(
+"crudMessage"
+).innerText = error.message;
+
+}
+
+}
+
+// EDIT
+
+function editEmployee(index){
+
+const employee =
+employees[index];
+
+document.getElementById(
+"name"
+).value = employee.name;
+
+document.getElementById(
+"role"
+).value = employee.role;
+
+document.getElementById(
+"salary"
+).value = employee.salary;
+
+document.getElementById(
+"email"
+).value = employee.email;
+
+editIndex = index;
+
+}
+
+// DELETE
+
+function deleteEmployee(index){
+
+try{
+
+employees.splice(index,1);
+
+displayEmployees();
+
+document.getElementById(
+"crudMessage"
+).className = "success";
+
+document.getElementById(
+"crudMessage"
+).innerText =
+"Employee Deleted Successfully";
+
+}
+catch(error){
+
+document.getElementById(
+"crudMessage"
+).className = "error";
+
+document.getElementById(
+"crudMessage"
+).innerText = error.message;
+
+}
+
+}
+
+displayEmployees();
+
+</script>
+
+</body>
+</html>
